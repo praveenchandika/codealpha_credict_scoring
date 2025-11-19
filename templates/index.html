@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Credit Scoring System v3.0</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 { color: #2c3e50; font-size: 2.5rem; margin-bottom: 10px; }
+        .header p { color: #7f8c8d; font-size: 1.1rem; }
+        .badge { 
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .form-container, .metrics-container, .results-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-weight: 600; margin-bottom: 8px; color: #2c3e50; }
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: #667eea; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-label { font-size: 0.9rem; opacity: 0.9; margin-bottom: 8px; }
+        .metric-value { font-size: 2rem; font-weight: 700; }
+
+        .model-comparison {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        tr:hover { background: #f8f9fa; }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 20px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .decision-badge {
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 16px;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .loading { display: none; }
+        .loading.active { 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .success { background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .error { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .result-header { flex-direction: column; }
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-university"></i> Advanced Credit Scoring System</h1>
+            <p>Machine Learning-Powered Credit Risk Assessment</p>
+            <div class="badge"> Multiple ML Models</div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('prediction')">
+                <i class="fas fa-chart-bar"></i> Credit Prediction
+            </button>
+            <button class="tab-btn" onclick="switchTab('metrics')">
+                <i class="fas fa-chart-line"></i> Model Metrics
+            </button>
+            <button class="tab-btn" onclick="switchTab('training')">
+                <i class="fas fa-cogs"></i> Train Models
+            </button>
+        </div>
+
+        <!-- PREDICTION TAB -->
+        <div id="prediction" class="tab-content active">
+            <div class="form-container">
+                <h2><i class="fas fa-edit"></i> Credit Application Form</h2>
+
+                <form id="creditForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" name="age" min="18" max="80" required value="28">
+                        </div>
+                        <div class="form-group">
+                            <label>Annual Income (₹)</label>
+                            <input type="number" name="annual_income" required value="600000">
+                        </div>
+                        <div class="form-group">
+                            <label>Credit History Length (Years)</label>
+                            <input type="number" name="credit_history_length" required value="5">
+                        </div>
+                        <div class="form-group">
+                            <label>CIBIL/Credit Score</label>
+                            <input type="number" name="payment_history_score" min="300" max="850" required value="720">
+                        </div>
+                        <div class="form-group">
+                            <label>Employment Length (Years)</label>
+                            <input type="number" name="employment_length" required value="3">
+                        </div>
+                        <div class="form-group">
+                            <label>Employment Status</label>
+                            <select name="employment_status" required>
+                                <option value="Employed">Employed</option>
+                                <option value="Self-Employed">Self-Employed</option>
+                                <option value="Unemployed">Unemployed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Credit Utilization (%)</label>
+                            <input type="number" name="credit_utilization" min="0" max="100" required value="25">
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Credit Accounts</label>
+                            <input type="number" name="num_credit_accounts" required value="3">
+                        </div>
+                        <div class="form-group">
+                            <label>Requested Loan Amount (₹)</label>
+                            <input type="number" name="loan_amount" required value="250000">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-calculator"></i> Predict Credit Risk
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="resultsContainer" class="results-container" style="display: none;">
+                <h2><i class="fas fa-chart-pie"></i> Prediction Results</h2>
+                <div id="predictionResults"></div>
+            </div>
+        </div>
+
+        <!-- METRICS TAB -->
+        <div id="metrics" class="tab-content">
+            <div class="metrics-container">
+                <h2><i class="fas fa-chart-line"></i> Model Evaluation Metrics</h2>
+
+                <div class="model-comparison">
+                    <table id="metricsTable">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>ROC-AUC</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metricsBody">
+                            <tr><td colspan="6" style="text-align: center;">Click "Train Models" to generate metrics</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRAINING TAB -->
+        <div id="training" class="tab-content">
+            <div class="metrics-container">
+                <h2><i class="fas fa-cogs"></i> Model Training & Configuration</h2>
+
+                <p style="margin-bottom: 20px; color: #666;">
+                    <strong>Features Included:</strong> Age, Income, Debt, Credit History, Payment History, Employment Status, Credit Utilization, Loan Amount
+                </p>
+                <p style="margin-bottom: 20px; color: #666;">
+                    <strong>Preprocessing:</strong> Missing data handling, Feature normalization, Feature engineering
+                </p>
+                <p style="margin-bottom: 20px; color: #666;">
+                    <strong>Models:</strong> Logistic Regression, Decision Trees, Random Forest, XGBoost
+                </p>
+                <p style="margin-bottom: 20px; color: #666;">
+                    <strong>Evaluation Metrics:</strong> Accuracy, Precision, Recall, F1-Score, ROC-AUC
+                </p>
+
+                <button class="btn btn-primary" onclick="trainModels()" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-train"></i> Train All Models (This may take 30 seconds)
+                </button>
+
+                <div id="trainingStatus" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        document.getElementById('creditForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            })
+            .catch(error => {
+                alert('Network error: ' + error.message);
+            });
+        });
+
+        function displayResults(result) {
+            const html = `
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="decision-badge" style="background-color: ${result.decision === 'APPROVE' ? '#28a745' : result.decision === 'REJECT' ? '#dc3545' : '#ffc107'}">
+                            ${result.decision}
+                        </div>
+                        <div>
+                            <strong>Risk Probability:</strong> ${result.probability}%<br>
+                            <strong>Risk Level:</strong> ${result.risk_level}<br>
+                            <strong>Model Used:</strong> ${result.best_model}
+                        </div>
+                    </div>
+
+                    <h4>Recommendation</h4>
+                    <p>${result.recommendation}</p>
+
+                    <h4 style="margin-top: 20px;">Model Performance (on test data)</h4>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Accuracy</div>
+                            <div class="metric-value">${(result.model_accuracy * 100).toFixed(1)}%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Precision</div>
+                            <div class="metric-value">${(result.model_precision * 100).toFixed(1)}%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Recall</div>
+                            <div class="metric-value">${(result.model_recall * 100).toFixed(1)}%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">F1-Score</div>
+                            <div class="metric-value">${(result.model_f1 * 100).toFixed(1)}%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">ROC-AUC</div>
+                            <div class="metric-value">${(result.model_roc_auc * 100).toFixed(1)}%</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('predictionResults').innerHTML = html;
+            document.getElementById('resultsContainer').style.display = 'block';
+            document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function trainModels() {
+            const statusDiv = document.getElementById('trainingStatus');
+            statusDiv.innerHTML = '<div class="loading active"><div class="spinner"></div>Training models on synthetic dataset (1000 samples)...</div>';
+
+            fetch('/train-models', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    statusDiv.innerHTML = `<div class="success"><strong>✅ Success!</strong> Models trained successfully. Best model: <strong>${result.best_model}</strong></div>`;
+
+                    // Update metrics table
+                    let tableHtml = '';
+                    for (const [model, metrics] of Object.entries(result.metrics)) {
+                        tableHtml += `
+                            <tr>
+                                <td><strong>${model}</strong></td>
+                                <td>${(metrics.accuracy * 100).toFixed(2)}%</td>
+                                <td>${(metrics.precision * 100).toFixed(2)}%</td>
+                                <td>${(metrics.recall * 100).toFixed(2)}%</td>
+                                <td>${(metrics.f1_score * 100).toFixed(2)}%</td>
+                                <td><strong>${(metrics.roc_auc * 100).toFixed(2)}%</strong></td>
+                            </tr>
+                        `;
+                    }
+                    document.getElementById('metricsBody').innerHTML = tableHtml;
+
+                    // Switch to metrics tab
+                    setTimeout(() => {
+                        document.getElementById('metrics').classList.add('active');
+                        document.getElementById('prediction').classList.remove('active');
+                        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                        document.querySelectorAll('.tab-btn')[0].classList.remove('active');
+                    }, 1000);
+                } else {
+                    statusDiv.innerHTML = `<div class="error"><strong>❌ Error:</strong> ${result.error}</div>`;
+                }
+            })
+            .catch(error => {
+                statusDiv.innerHTML = `<div class="error"><strong>❌ Network Error:</strong> ${error.message}</div>`;
+            });
+        }
+
+        // Load metrics on page load
+        window.addEventListener('load', function() {
+            fetch('/model-metrics')
+            .then(response => response.json())
+            .then(result => {
+                if (result.success && Object.keys(result.metrics).length > 0) {
+                    let tableHtml = '';
+                    for (const [model, metrics] of Object.entries(result.metrics)) {
+                        tableHtml += `
+                            <tr>
+                                <td><strong>${model}</strong></td>
+                                <td>${(metrics.accuracy * 100).toFixed(2)}%</td>
+                                <td>${(metrics.precision * 100).toFixed(2)}%</td>
+                                <td>${(metrics.recall * 100).toFixed(2)}%</td>
+                                <td>${(metrics.f1_score * 100).toFixed(2)}%</td>
+                                <td><strong>${(metrics.roc_auc * 100).toFixed(2)}%</strong></td>
+                            </tr>
+                        `;
+                    }
+                    document.getElementById('metricsBody').innerHTML = tableHtml;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
